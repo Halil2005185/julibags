@@ -1,13 +1,6 @@
-import Animation from "../../components/Animations/animation"
-import CardList from "../../components/CardList/cardList"
-import Categories from "../../components/Categories/categories"
+import CategoryPage from "../../components/CategoryPage/categoryPage"
 
 function FrameBags() {
-    return <section>
-        <Animation />
-        <Categories />
-        <CardList categorySlug="frame-bags" />
-        <h1>FrameBags page</h1>
-    </section>
+    return <CategoryPage slug="frame-bags" />
 }
 export default FrameBags

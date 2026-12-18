@@ -1,16 +1,6 @@
-import Animation from "../../components/Animations/animation"
-import CardList from "../../components/CardList/cardList"
-import Categories from "../../components/Categories/categories"
+import CategoryPage from "../../components/CategoryPage/categoryPage"
 
 function NameBags() {
-    return (
-        <div>
-            <Animation />
-            <Categories />
-            <CardList categorySlug="name-bags" />
-
-            <h1>NameBags Page</h1>
-        </div>
-    )
+    return <CategoryPage slug="name-bags" />
 }
 export default NameBags

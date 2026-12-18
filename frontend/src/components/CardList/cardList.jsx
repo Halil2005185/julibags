@@ -1,72 +1,40 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import ItemCard from "../itemCcrd/itemCard";
-import axios from "axios";
 import Pagination from "../Pagination/pagination";
+import products from "../../data/products";
+
+const PAGE_SIZE = 12
 
 function CardList({ categorySlug }) {
-    const [bags, setBags] = useState([])
-    const [loading, setLoading] = useState(true)
+    const listRef = useRef(null)
     const [currentPage, setCurrentPage] = useState(1)
-    const [pageCount, setPageCount] = useState(1)
     const handlePageChange = (page) => {
         setCurrentPage(page)
-        window.scrollTo({ top: 0, behavior: "smooth" })
+        listRef.current?.scrollIntoView({ behavior: "smooth" })
     }
-    useEffect(() => {
-        setLoading(true)
-        async function getProducts() {
-            try {
-                const res = categorySlug
-                    ?
-                    await axios.get(`${import.meta.env.VITE_API_URL}/api/products?populate=*&filters[category][slug][$eq]=${categorySlug}&pagination[page]=${currentPage}&pagination[pageSize]=12&sort=createdAt:desc`)
-                    :
-                    await axios.get(`${import.meta.env.VITE_API_URL}/api/products?populate=*&pagination[page]=${currentPage}&pagination[pageSize]=12&sort=createdAt:desc`)
 
-                setBags(res.data.data)
-
-                if (res.data.meta?.pagination) {
-                    setPageCount(res.data.meta.pagination.pageCount)
-                }
-
-            } catch (err) {
-                console.log(err)
-            } finally {
-                setLoading(false)
-            }
-        }
-        getProducts()
-    }, [categorySlug, currentPage])
-
-    if (loading) {
-        return (
-            <section className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-7 md:p-10 max-w-7xl mx-auto w-[90%] my-8 sm:w-full">
-                {[...Array(12)].map((_, i) => (
-                    <div key={i} className="bg-white rounded-3xl overflow-hidden shadow-lg w-full animate-pulse">
-                        <div className="w-full h-64 bg-gray-200"></div>
-                        <div className="p-6">
-                            <div className="h-5 bg-gray-200 rounded w-2/3 mb-3"></div>
-                            <div className="h-4 bg-gray-200 rounded w-1/3"></div>
-                        </div>
-                    </div>
-                ))}
-            </section>
-        )
-    }
+    const filtered = categorySlug
+        ? products.filter((product) => product.category === categorySlug)
+        : products
+    const pageCount = Math.ceil(filtered.length / PAGE_SIZE)
+    const bags = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
     return (
-        <>
-            <section className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-7 md:p-10 max-w-7xl mx-auto w-[90%] my-8 sm:w-full">
-                {bags?.map((bag, index) => (
-                    <ItemCard key={bag.id} bag={bag} index={index} />
+        <div ref={listRef} className="max-w-7xl mx-auto px-5 sm:px-10 pt-8 pb-20 scroll-mt-20">
+            <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
+                {bags.map((bag) => (
+                    <ItemCard key={bag.id} bag={bag} />
                 ))}
             </section>
 
-            <Pagination
-                currentPage={currentPage}
-                setCurrentPage={handlePageChange}
-                pageCount={pageCount}
-            />
-        </>
+            {pageCount > 1 && (
+                <Pagination
+                    currentPage={currentPage}
+                    setCurrentPage={handlePageChange}
+                    pageCount={pageCount}
+                />
+            )}
+        </div>
     )
 }
 

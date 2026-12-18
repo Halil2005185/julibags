@@ -1,124 +1,128 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { Swiper, SwiperSlide } from 'swiper/react'
-import { Pagination, Navigation } from 'swiper/modules'
+import { Pagination } from 'swiper/modules'
+import { MdClose, MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md"
+import { FaWhatsapp } from "react-icons/fa6"
+import categories from "../../data/categories"
 import 'swiper/css'
 import 'swiper/css/pagination'
-import 'swiper/css/navigation'
 
-function ItemCard({ bag, index }) {
-    const cardRef = useRef(null)
-    const [visible, setVisible] = useState(false)
+function ItemCard({ bag }) {
     const [swiperInstance, setSwiperInstance] = useState(null)
     const [lightbox, setLightbox] = useState(null)
 
     useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setTimeout(() => setVisible(true), (index % 2) * 10)
-                    observer.disconnect()
-                }
-            },
-            { threshold: 0.10 }
-        )
-        if (cardRef.current) observer.observe(cardRef.current)
-        return () => observer.disconnect()
-    }, [index])
+        if (!lightbox) return
+        const closeOnEscape = (e) => e.key === "Escape" && setLightbox(null)
+        window.addEventListener("keydown", closeOnEscape)
+        document.body.style.overflow = "hidden"
+        return () => {
+            window.removeEventListener("keydown", closeOnEscape)
+            document.body.style.overflow = ""
+        }
+    }, [lightbox])
 
     function openWhatsApp(imageUrl) {
         const phone = "905342170870"
-        const message = `Hello 👋 I want this product Image: ${imageUrl}`
+        const message = `Hello 👋 I want this product Image: ${new URL(imageUrl, window.location.origin).href}`
         const Url = `https://wa.me/${phone}/?text=${encodeURIComponent(message)}`
         window.open(Url, "_blank", "noopener,noreferrer")
     }
 
     const images = bag?.images || []
+    const categoryLabel = categories.find((item) => item.slug === bag.category)?.label
+    const arrow = "absolute top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full shadow hidden sm:flex items-center justify-center bg-white text-wine text-2xl opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
 
     return (
-        <>
-            {lightbox && (
+        <article className="bg-white rounded-[28px] p-2 sm:p-3 shadow-[0_10px_40px_-18px_rgba(110,28,54,0.35)] hover:shadow-[0_18px_50px_-16px_rgba(110,28,54,0.45)] transition-shadow duration-300">
+            {lightbox && createPortal(
                 <div
-                    className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={bag.name}
+                    className="fixed inset-0 z-50 bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4"
                     onClick={() => setLightbox(null)}
                 >
-                    <div
-                        className="relative max-w-2xl w-full"
-                        onClick={(e) => e.stopPropagation()}
+                    <button
+                        autoFocus
+                        aria-label="إغلاق"
+                        onClick={() => setLightbox(null)}
+                        className="absolute top-4 left-4 w-11 h-11 flex items-center justify-center text-white text-3xl"
                     >
-                        <button
-                            onClick={() => setLightbox(null)}
-                            className="absolute -top-10 right-0 text-white text-3xl cursor-pointer hover:text-gray-300 transition-colors"
-                        >
-                            ✕
-                        </button>
+                        <MdClose />
+                    </button>
+                    <div className="bg-white max-w-full rounded-[28px] overflow-hidden" onClick={(e) => e.stopPropagation()}>
                         <img
                             src={lightbox}
-                            alt="product"
-                            className="w-full rounded-2xl object-contain max-h-[70vh]"
+                            alt={bag.name}
+                            className="block mx-auto max-w-full max-h-[70vh] object-contain"
                         />
-                        <button
-                            onClick={() => openWhatsApp(lightbox)}
-                            className="mt-4 w-full py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                        >
-                            📩 إرسال لواتساب
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            <div
-                ref={cardRef}
-                className="bg-white rounded-3xl overflow-hidden shadow-lg w-full transition-all duration-700"
-                style={{
-                    opacity: visible ? 1 : 0,
-                    transform: visible ? "translateY(0px)" : "translateY(40px)",
-                }}
-            >
-                <Swiper
-                    modules={[Pagination, Navigation]}
-                    pagination={{ clickable: true }}
-                    onSwiper={setSwiperInstance}
-                    className="w-full aspect-square"
-                >
-                    {images.map((img, i) => {
-                        const imageUrl = img.url
-                        return (
-                            <SwiperSlide key={i}>
-                                <img
-                                    className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
-                                    src={imageUrl}
-                                    alt="ProductImage"
-                                    onClick={() => setLightbox(imageUrl)}
-                                />
-                            </SwiperSlide>
-                        )
-                    })}
-                </Swiper>
-
-                <div className="p-4" dir="rtl">
-                    <p className="text-sm text-gray-400 mb-2">اضغط على الصورة لتكبيرها وإرسالها إلى واتساب</p>
-                    <h3 className="text-xl font-black text-gray-800 mb-3">{bag.name}</h3>
-
-                    {images.length > 1 && (
-                        <div className="flex items-center justify-between mt-2">
+                        <div className="p-5 flex flex-wrap items-center justify-between gap-4">
+                            <h3 className="text-lg font-bold">{bag.name}</h3>
                             <button
-                                onClick={() => swiperInstance?.slidePrev()}
-                                className="w-9 h-9 rounded-full bg-gray-100 hover:bg-pink-100 hover:text-pink-500 flex items-center justify-center transition-all duration-200 cursor-pointer"
+                                onClick={() => openWhatsApp(lightbox)}
+                                className="px-6 py-3 rounded-full bg-wine hover:bg-ink text-white font-medium flex items-center gap-2 transition-colors"
                             >
-                                →
-                            </button>
-                            <span className="text-xs text-gray-400">{images.length} صور</span>
-                            <button
-                                onClick={() => swiperInstance?.slideNext()}
-                                className="w-9 h-9 rounded-full bg-gray-100 hover:bg-pink-100 hover:text-pink-500 flex items-center justify-center transition-all duration-200 cursor-pointer"
-                            >
-                                ←
+                                <FaWhatsapp className="text-xl" />
+                                اطلبيها عبر واتساب
                             </button>
                         </div>
-                    )}
-                </div>
+                    </div>
+                </div>,
+                document.body
+            )}
+
+            <div className="group relative rounded-[20px] overflow-hidden bg-blush">
+                <Swiper
+                    modules={[Pagination]}
+                    pagination={{ clickable: true }}
+                    onSwiper={setSwiperInstance}
+                    className="product-swiper w-full aspect-[4/5]"
+                >
+                    {images.map((img) => (
+                        <SwiperSlide key={img.url}>
+                            <button
+                                className="block w-full h-full cursor-zoom-in"
+                                aria-label={`تكبير صورة ${bag.name}`}
+                                onClick={() => setLightbox(img.url)}
+                            >
+                                <img
+                                    className="w-full h-full object-cover"
+                                    src={img.url}
+                                    alt={bag.name}
+                                    loading="lazy"
+                                />
+                            </button>
+                        </SwiperSlide>
+                    ))}
+                </Swiper>
+                {images.length > 1 && (
+                    <>
+                        <button aria-label="الصورة السابقة" className={`${arrow} right-3`} onClick={() => swiperInstance?.slidePrev()}>
+                            <MdKeyboardArrowRight />
+                        </button>
+                        <button aria-label="الصورة التالية" className={`${arrow} left-3`} onClick={() => swiperInstance?.slideNext()}>
+                            <MdKeyboardArrowLeft />
+                        </button>
+                    </>
+                )}
             </div>
-        </>
+
+            <div className="flex items-end justify-between gap-2 px-2 pt-4 pb-2">
+                <div>
+                    <p className="text-sm text-mauve">{categoryLabel}</p>
+                    <h3 className="mt-1 text-base sm:text-lg font-bold leading-snug">{bag.name}</h3>
+                </div>
+                <button
+                    aria-label={`اطلبي ${bag.name} عبر واتساب`}
+                    onClick={() => openWhatsApp(images[0].url)}
+                    className="hidden sm:flex shrink-0 w-11 h-11 items-center justify-center rounded-full bg-blush text-wine text-xl hover:bg-wine hover:text-white transition-colors"
+                >
+                    <FaWhatsapp />
+                </button>
+            </div>
+        </article>
     )
 }
 

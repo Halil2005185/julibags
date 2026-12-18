@@ -17,7 +17,7 @@ function ScrollTop() {
         window.addEventListener("scroll", hanldeScroll)
 
         return () => {
-            removeEventListener("scroll", hanldeScroll)
+            window.removeEventListener("scroll", hanldeScroll)
         }
     }, [])
 
@@ -27,8 +27,14 @@ function ScrollTop() {
             behavior: "smooth"
         })
     }
-    return <section className={`fixed bottom-2 ${show ? "opacity-100 -translate-y-[15px] " : " opacity-0 "} right-2 transition-all duration-150 `} >
-        <FaArrowUp onClick={GoToTop} className="text-white font-bold text-[45px] bg-gradient-to-br from-[#ff6b6b] to-[#c77dff] rounded-full p-2 shadow-lg shadow-[#ff6b6b]/30  hover:scale-110 transition-all duration-300 cursor-pointer" />
-    </section>
+    return (
+        <button
+            onClick={GoToTop}
+            aria-label="العودة إلى الأعلى"
+            className={`fixed bottom-5 right-5 z-30 w-11 h-11 flex items-center justify-center rounded-full shadow-lg bg-wine text-white hover:bg-ink transition-opacity ${show ? "opacity-100" : "opacity-0 invisible"}`}
+        >
+            <FaArrowUp />
+        </button>
+    )
 }
 export default ScrollTop

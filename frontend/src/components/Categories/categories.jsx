@@ -1,28 +1,33 @@
-import { Link } from "react-router-dom"
+import { NavLink } from "react-router-dom"
+import categories from "../../data/categories"
 
+// دوائر الأقسام بحلقة ذهبية مثل اللوغو
 function Categories() {
-    const categories = [
-        { id: 7, label: "الصفحة الرئيسية", path: "/" },
-        { id: 1, label: "شنطة إسم", path: "/category/name-bags" },
-        { id: 2, label: "شنطة فريم", path: "/category/frame-bags" },
-        { id: 3, label: "شنطة بنات", path: "/category/girls-bags" },
-        { id: 4, label: "شنط كروشيه", path: "/category/crochet-bags" },
-        { id: 5, label: "شنطة خرز", path: "/category/beaded-bags" },
-        { id: 6, label: "هدايا متنوعة من الخرز", path: "/category/beaded-gifts" },
-    ]
-
     return (
-        <div className="flex gap-8 items-center justify-center w-[80%] mx-auto flex-wrap">
-            {categories.map((category) => (
-                <Link
-                    key={category.id}
-                    to={category.path}
-                    className="ring-1 ring-black bg-[#eee] text-nowrap transition-all duration-150 font-medium rounded-lg shadow-md hover:scale-105 px-4 py-2"
-                >
-                    {category.label}
-                </Link>
-            ))}
-        </div>
+        <nav aria-label="أقسام الحقائب" className="no-scrollbar overflow-x-auto">
+            <div className="flex gap-5 sm:gap-9 w-max mx-auto px-5 py-3">
+                {categories.map(({ slug, label, navLabel, image }) => (
+                    <NavLink key={slug} to={`/category/${slug}`} className="group w-24 sm:w-32 text-center">
+                        {({ isActive }) => (
+                            <>
+                                <span className={`block rounded-full p-1.5 border-2 transition-colors ${isActive ? "border-wine" : "border-gold/60 group-hover:border-gold"}`}>
+                                    <span className="block rounded-full overflow-hidden aspect-square">
+                                        <img
+                                            src={image}
+                                            alt=""
+                                            className="w-full h-full object-cover object-[50%_60%] group-hover:scale-110 transition-transform duration-700"
+                                        />
+                                    </span>
+                                </span>
+                                <span className={`block mt-3 sm:text-lg ${isActive ? "text-wine font-bold" : "font-medium"}`}>
+                                    {navLabel || label}
+                                </span>
+                            </>
+                        )}
+                    </NavLink>
+                ))}
+            </div>
+        </nav>
     )
 }
 

@@ -1,13 +1,6 @@
-import Animation from "../../components/Animations/animation"
-import CardList from "../../components/CardList/cardList"
-import Categories from "../../components/Categories/categories"
+import CategoryPage from "../../components/CategoryPage/categoryPage"
 
 function BeadedGifts() {
-    return <section>
-        <Animation />
-        <Categories  />
-        <CardList categorySlug="beaded-gifts"/>
-        <h1>BeadedGifts page</h1>
-    </section>
+    return <CategoryPage slug="beaded-gifts" />
 }
 export default BeadedGifts

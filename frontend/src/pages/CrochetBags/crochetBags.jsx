@@ -1,13 +1,6 @@
-import Animation from "../../components/Animations/animation"
-import CardList from "../../components/CardList/cardList"
-import Categories from "../../components/Categories/categories"
+import CategoryPage from "../../components/CategoryPage/categoryPage"
 
 function CrochetBags() {
-    return <section>
-        <Animation />
-        <Categories />
-        <CardList categorySlug="crochet-bags" />
-        <h1>CrochetBags page</h1>
-    </section>
+    return <CategoryPage slug="crochet-bags" />
 }
 export default CrochetBags

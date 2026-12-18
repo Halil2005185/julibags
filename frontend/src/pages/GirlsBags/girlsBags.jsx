@@ -1,14 +1,6 @@
-import Animation from "../../components/Animations/animation"
-import CardList from "../../components/CardList/cardList"
-import Categories from "../../components/Categories/categories"
+import CategoryPage from "../../components/CategoryPage/categoryPage"
 
 function GirlsBags() {
-    return <section>
-        <Animation />
-        <Categories />
-        <CardList categorySlug="girls-bags" />
-
-        <h1>GirlsBags page</h1>
-    </section>
+    return <CategoryPage slug="girls-bags" />
 }
 export default GirlsBags

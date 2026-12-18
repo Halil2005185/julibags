@@ -1,77 +1,42 @@
+import { Link } from "react-router-dom";
 import { FaInstagram, FaTiktok, FaWhatsapp } from "react-icons/fa6";
-import "./footer.css";
+import categories from "../../data/categories";
 
 function Footer() {
-    const year = new Date();
+    const year = new Date().getFullYear();
+    const social = "w-11 h-11 flex items-center justify-center text-xl text-white/80 hover:text-white transition-colors";
+
     return (
-        <footer className="footer-bg w-full text-white">
-            <div className="max-w-6xl mx-auto px-6 py-10">
-                <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8">
-                    <div className="text-center md:text-right">
-                        <h2 className="text-2xl font-bold mb-2">JULI BAGS 👜✨</h2>
-                        <p className="text-white/70 text-sm max-w-[250px]">
-                            أجمل الحقائب لك — تسوقي أحدث موديلات الحقائب بأفضل الأسعار
-                        </p>
-                    </div>
-
-                    <div className="text-center md:text-right">
-                        <h3 className="font-bold text-sm mb-3 text-white/90">
-                            روابط سريعة
-                        </h3>
-                        <ul className="flex flex-col gap-1.5 text-sm text-white/60">
-                            <li className="hover:text-white transition-colors cursor-pointer">
-                                الرئيسية
-                            </li>
-                            <li className="hover:text-white transition-colors cursor-pointer">
-                                المنتجات
-                            </li>
-                            <a href=""></a>
-                            <li className="hover:text-white transition-colors cursor-pointer">
-                                تواصل معنا
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div className="text-center md:text-right">
-                        <h3 className="font-bold text-sm mb-3 text-white/90">تابعونا</h3>
-                        <div className="flex items-center gap-3">
-                            <a
-                                href="https://wa.me/905342170870"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="WhatsApp"
-                                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition-all duration-200 hover:scale-110"
-                            >
-                                <FaWhatsapp className="text-lg" />
-                            </a>
-                            <a
-                                href="https://www.instagram.com/juli.bags24?igsh=MmFhdXJqNzk1emRn"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Instagram"
-                                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition-all duration-200 hover:scale-110"
-                            >
-                                <FaInstagram className="text-lg" />
-                            </a>
-                            <a
-                                href="https://www.tiktok.com/@juli.bags?_r=1&_t=ZS-94zJ1SB1iEB"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="TikTok"
-                                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition-all duration-200 hover:scale-110"
-                            >
-                                <FaTiktok className="text-lg" />
-                            </a>
-                        </div>
+        <footer className="mt-auto bg-wine text-white">
+            <div className="max-w-7xl mx-auto px-5 sm:px-10 py-14 flex flex-col md:flex-row justify-between gap-10">
+                <div>
+                    <p className="font-display text-4xl font-semibold leading-normal">حقائب جولي</p>
+                    <div className="flex mt-4 -mr-3">
+                        <a className={social} aria-label="WhatsApp" href="https://wa.me/905342170870" target="_blank" rel="noopener noreferrer">
+                            <FaWhatsapp />
+                        </a>
+                        <a className={social} aria-label="Instagram" href="https://www.instagram.com/juli.bags24?igsh=MmFhdXJqNzk1emRn" target="_blank" rel="noopener noreferrer">
+                            <FaInstagram />
+                        </a>
+                        <a className={social} aria-label="TikTok" href="https://www.tiktok.com/@juli.bags?_r=1&_t=ZS-94zJ1SB1iEB" target="_blank" rel="noopener noreferrer">
+                            <FaTiktok />
+                        </a>
                     </div>
                 </div>
 
-                <div className="mt-8 pt-5 border-t border-white/10 text-center">
-                    <p className="text-white/40 text-xs">
-                        © {year.getUTCFullYear()} JULI BAGS — جميع الحقوق محفوظة
-                    </p>
-                </div>
+                <ul className="grid grid-cols-2 gap-x-12 gap-y-3 content-start">
+                    {categories.map(({ slug, label }) => (
+                        <li key={slug}>
+                            <Link to={`/category/${slug}`} className="text-white/80 hover:text-white transition-colors">
+                                {label}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
             </div>
+            <p className="max-w-7xl mx-auto px-5 sm:px-10 pb-8 text-sm text-white/65">
+                © {year} حقائب جولي. جميع الحقوق محفوظة.
+            </p>
         </footer>
     );
 }
