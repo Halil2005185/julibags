@@ -4,6 +4,8 @@ import jwt from "jsonwebtoken";
 import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
 
+import verifyAdmin from "../middleware/verifyAdmin.js";
+
 const router = express.Router();
 
 const upload = multer({
@@ -38,6 +40,22 @@ const uploadToCloudinary = async (buffer, folder) => {
   return result;
 };
 
+// حذف الصور لا يجب أن يُفشل الطلب نفسه
+async function deleteImages(publicIds) {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  });
+  for (const publicId of publicIds.filter(Boolean)) {
+    try {
+      await cloudinary.uploader.destroy(publicId);
+    } catch (err) {
+      console.log("Cloudinary cleanup error:", err.message);
+    }
+  }
+}
+
 // ✅ Login
 router.post("/login", async (req, res) => {
   try {
@@ -66,12 +84,9 @@ router.post("/login", async (req, res) => {
 });
 
 // ✅ Add product
-router.post("/products", upload.array("files.images"), async (req, res) => {
+router.post("/products", verifyAdmin, upload.array("files.images"), async (req, res) => {
   const uploadedPublicIds = [];
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-    jwt.verify(token, process.env.JWT_SECRET);
-
     // 1️⃣ ارفع الصور لـ Cloudinary مباشرة
     const uploadedImages = await Promise.all(
       req.files.map(async (file) => {
@@ -121,17 +136,17 @@ router.post("/products", upload.array("files.images"), async (req, res) => {
 // ✅ Edit product
 router.put(
   "/products/:documentId",
+  verifyAdmin,
   upload.array("files.images"),
   async (req, res) => {
+    const uploadedPublicIds = [];
     try {
-      const token = req.headers.authorization?.split(" ")[1];
-      jwt.verify(token, process.env.JWT_SECRET);
-
       const headers = {
         Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}`,
       };
 
       let images = null;
+      let oldImages = [];
 
       if (req.files?.length > 0) {
         // 1️⃣ احصل على الصور القديمة
@@ -140,25 +155,13 @@ router.put(
           { headers },
         );
 
-        const oldImages = oldProduct.data?.data?.images || [];
+        oldImages = oldProduct.data?.data?.images || [];
 
-        // 2️⃣ احذف الصور القديمة من Cloudinary
-        cloudinary.config({
-          cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-          api_key: process.env.CLOUDINARY_API_KEY,
-          api_secret: process.env.CLOUDINARY_API_SECRET,
-        });
-
-        for (const img of oldImages) {
-          if (img?.public_id) {
-            await cloudinary.uploader.destroy(img.public_id);
-          }
-        }
-
-        // 3️⃣ ارفع الصور الجديدة لـ Cloudinary
+        // 2️⃣ ارفع الصور الجديدة لـ Cloudinary
         images = await Promise.all(
           req.files.map(async (file) => {
             const result = await uploadToCloudinary(file.buffer, "julybags");
+            uploadedPublicIds.push(result.public_id);
             return {
               url: result.secure_url,
               public_id: result.public_id,
@@ -167,7 +170,7 @@ router.put(
         );
       }
 
-      // 4️⃣ حدّث المنتج في Strapi
+      // 3️⃣ حدّث المنتج في Strapi
       const updateData = { ...JSON.parse(req.body.data) };
       if (images) updateData.images = images;
 
@@ -177,8 +180,13 @@ router.put(
         { headers },
       );
 
+      // 4️⃣ احذف الصور القديمة بعد نجاح الحفظ فقط
+      if (images) await deleteImages(oldImages.map((img) => img?.public_id));
+
       res.json(productRes.data);
     } catch (err) {
+      // لو فشل الحفظ احذف الصور الجديدة فقط
+      await deleteImages(uploadedPublicIds);
       console.log("❌ EDIT ERROR:", err.response?.data || err.message);
       res.status(500).json({ error: err.response?.data || err.message });
     }
@@ -186,11 +194,8 @@ router.put(
 );
 
 // ✅ Delete product
-router.delete("/products/:documentId", async (req, res) => {
+router.delete("/products/:documentId", verifyAdmin, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-    jwt.verify(token, process.env.JWT_SECRET);
-
     const headers = {
       Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}`,
     };
